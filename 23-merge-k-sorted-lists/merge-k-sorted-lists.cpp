@@ -10,43 +10,31 @@
  */
 class Solution {
     private:
-    ListNode* merge(ListNode* left,ListNode* right){
-         ListNode* l1=left;
-         ListNode* l2=right;
-         ListNode* dummy=new ListNode(-1);
-         ListNode* temp=dummy;
-         while(l1!=NULL && l2!=NULL){
-             if(l1->val<l2->val){
-                 temp->next=l1;
-                 l1=l1->next;
-                 temp=temp->next;
-             }
-             else{
-                 temp->next=l2;
-                 l2=l2->next;
-                 temp=temp->next;
-             }
-         }
-         while(l1!=NULL){
-             temp->next=l1;
-                 l1=l1->next;
-                 temp=temp->next;
-         }
-         while(l2!=NULL){
-             temp->next=l2;
-                 l2=l2->next;
-                 temp=temp->next;
-         }
-         return dummy->next;
-     }
+    struct greater{
+        bool operator()(ListNode*a,ListNode* b){
+            return a->val > b->val;
+        }
+    };
+    
 public:
     ListNode* mergeKLists(vector<ListNode*>& lists) {
         int n=lists.size();
-        if(n==0) return NULL;
-        ListNode* res=lists[n-1];
-        for(int i=n-2;i>=0;i--){
-           res=merge(lists[i],res);
+        priority_queue<ListNode*,vector<ListNode*>,greater>pq;
+        for(int i=0;i<n;i++){
+            if(lists[i]!=NULL)pq.push(lists[i]);
         }
-        return res;
+        ListNode* head=new ListNode(-1);
+        ListNode* tail=head;
+        while(!pq.empty()){
+            auto node=pq.top();
+            pq.pop();
+             tail->next=node;
+             tail=tail->next;
+             if(node->next!=NULL){
+                pq.push(node->next);
+             }
+
+        }
+        return head->next;
     }
 };
