@@ -14,7 +14,7 @@ class Solution {
         ListNode* prev=NULL;
         ListNode* curr=head;
         ListNode* forward=head;
-        while(forward!=tail){
+        while(curr!=tail){
             forward=curr->next;
             curr->next=prev;
             prev=curr;
@@ -24,32 +24,38 @@ class Solution {
     }
 public:
     ListNode* reverseKGroup(ListNode* head, int k) {
-        if(head==NULL || head->next ==NULL) return head;
+        if(head==NULL || head->next ==NULL || k==1) return head;
+       // int cnt==0;
         ListNode* curr=head;
-        bool flag =false;
         ListNode* newhead=head;
-        ListNode* prevtail=NULL;
+        ListNode* prev=new ListNode(-1);
         while(curr!=NULL){
-            int p=1;
-            ListNode* th=curr;
-            while(p<=k && curr!=NULL){
-                p++;
-                curr=curr->next;
+            int cnt=0;
+            ListNode* temphead=curr;
+            ListNode* tempcurr=curr;
+            while(cnt<k-1 && tempcurr->next!=NULL){
+                tempcurr=tempcurr->next;
+                cnt++;
             }
-            ListNode* revth=NULL;
-            if(p>k){
-           revth=reversell(th,curr);
-            th->next = curr;
+            ListNode* temptail=NULL;
+            if(tempcurr!=NULL)temptail=tempcurr->next;
+            ListNode* toconnect=NULL;
+            if(tempcurr!=NULL){
+                toconnect=tempcurr->next;
             }
-            else revth=th;
-            if( flag==false){
-                newhead=revth;
-                flag=true;
-                }
-                else prevtail->next=revth;
-           // th->next=curr;
-             prevtail=th;
+            if(cnt==k-1){
+                ListNode* newtemphead= reversell(temphead,temptail);
+                if(newhead==head)newhead=newtemphead;
+                prev->next=newtemphead;
+                ListNode* forw=newtemphead;
+                while(forw->next!=NULL)forw=forw->next;
+                prev=forw;
+                forw->next=toconnect;
+                curr=toconnect;
+            }
+            else break;
         }
-        return newhead;
+
+           return newhead;
     }
 };
