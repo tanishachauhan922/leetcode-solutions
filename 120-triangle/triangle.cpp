@@ -1,31 +1,32 @@
 class Solution {
     private:
-    int solve(int i,int j,int m,vector<vector<int>>& triangle, vector<vector<int>>& dp){
-        if(i==m-1) return triangle[i][j];
-        if(dp[i][j]!=1e9)return dp[i][j];
-        int down= triangle[i][j]+solve(i+1,j,m,triangle,dp);
-        int diag=triangle[i][j]+solve(i+1,j+1,m,triangle,dp);
-        return dp[i][j]=min(down,diag);
-    }
-    int tabulation(vector<vector<int>>& triangle,int n,vector<vector<int>>& dp){
-         for(int i=n-1;i>=0;i--) dp[n-1][i]=triangle[n-1][i];
-
-         for(int i=n-2;i>=0;i--){
-            for(int j=i;j>=0;j--){
-                int down= triangle[i][j]+dp[i+1][j];
-        int diag=triangle[i][j]+dp[i+1][j+1];
-          dp[i][j]=min(down,diag);
-            }
-         }
-         return dp[0][0];
+    int memo(vector<vector<int>>& triangle,int i,int j,vector<vector<int>>& dp,int n){
+        if(i==n-1) return triangle[i][j];
+     if(i>=n ) return 1e9;
+     if(dp[i][j]!=-1) return dp[i][j];
+     int down=1e9,dia=1e9;
+     down=triangle[i][j]+memo(triangle,i+1,j,dp,n);
+     dia=triangle[i][j]+memo(triangle,i+1,j+1,dp,n);
+     return dp[i][j]=min(down,dia);
     }
 public:
     int minimumTotal(vector<vector<int>>& triangle) {
-        int m=triangle.size();
-        // int n=m;
-         vector<vector<int>>dp(m,vector<int>(m,1e9));
-        // return solve(0,0,m,triangle,dp);
-        return tabulation(triangle,m,dp);
-        
+        int n=triangle.size();
+        int m=triangle[n-1].size();
+        vector<vector<int>>dp(n,vector<int>(m,0));
+        // int i=0,j=0;
+        // return memo(triangle,i,j,dp,n);
+        for(int j=0;j<triangle[n-1].size();j++)dp[n-1][j]=triangle[n-1][j];
+        for(int i=n-2;i>=0;i--){
+            int jsize=triangle[i].size();
+            for(int j=0;j<jsize;j++){
+                int down=1e9,dia=1e9;
+               down=triangle[i][j]+dp[i+1][j];
+               dia=triangle[i][j]+dp[i+1][j+1];
+                dp[i][j]=min(down,dia);
+            }
+        }
+    
+  return dp[0][0];
     }
 };
