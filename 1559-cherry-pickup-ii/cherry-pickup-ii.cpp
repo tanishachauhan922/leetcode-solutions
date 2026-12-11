@@ -1,32 +1,30 @@
 class Solution {
     private:
-    int solve(vector<vector<int>>& grid,vector<vector<vector<int>>>& dp,int n,int m,int i,int j1,int j2){
-        if(j1<0 || j2<0 || j1>=m || j2>=m) return -1e9;
-        if(dp[i][j1][j2]!=-1)return dp[i][j1][j2];
-        if(i==n-1){
-            if(j1==j2)return grid[i][j1];
+    int memo(vector<vector<int>>& grid,int i,int j1,int j2,int m,int n,vector<vector<vector<int>>>& dp){
+       if(j1<0 || j2<0 || j2>=n || j1>=n || i>=m) return 0;
+        if(i==m-1){
+            if(j1==j2) return grid[i][j1];
             else return grid[i][j1]+grid[i][j2];
-        }
-        int maxi=-1e9;
-        for(int dj1=-1;dj1<=1;dj1++){
-            for(int dj2=-1;dj2<=1;dj2++){
-                int value=0;
-                if(j1==j2)value=grid[i][j1];
-                else value=grid[i][j1]+grid[i][j2];
-                value+=solve(grid,dp,n,m,i+1,j1+dj1,j2+dj2);
-                 maxi=max(maxi,value);
+        } 
+        if(dp[i][j1][j2]!=-1) return dp[i][j1][j2];
+        int maxi=0;
+        for(int d1=-1;d1<=1;d1++){
+            for(int d2=-1;d2<=1;d2++){
+                 int newj1=j1+d1;
+                 int newj2=j2+d2;
+                if(j1==j2)  maxi=max(maxi,grid[i][j1]+memo(grid,i+1,newj1,newj2, m, n,dp));
+                else maxi=max(maxi, grid[i][j1]+grid[i][j2]+memo(grid,i+1,newj1,newj2,m,n,dp));
             }
         }
-        dp[i][j1][j2]=maxi;
-        return maxi;
-        }
-    
+        return dp[i][j1][j2]= maxi;
+    }
 public:
     int cherryPickup(vector<vector<int>>& grid) {
-        int n=grid.size();
-        int m=grid[0].size();
-        vector<vector<vector<int>>>dp(n,vector<vector<int>>(m,vector<int>(m,-1)));
-        int j1=0,j2=m-1;
-       return solve(grid,dp,n,m,0,j1,j2);
+        int m=grid.size();
+        int n=grid[0].size();
+        vector<vector<vector<int>>>dp(m,vector<vector<int>>(n,vector<int>(n,-1)));
+        int j1=0,j2=n-1;
+        return  memo(grid,0,j1,j2,m,n,dp);
+
     }
 };
