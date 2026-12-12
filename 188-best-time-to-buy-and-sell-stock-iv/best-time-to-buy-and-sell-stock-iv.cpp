@@ -20,7 +20,28 @@ public:
         int i=0;
         int buy=1;
         int cnt=0;
-        vector<vector<vector<int>>>dp(n+1,vector<vector<int>>(2,vector<int>(k+1,-1)));
-        return memo(prices,i,n,buy,cnt,dp,k);
+       // vector<vector<vector<int>>>dp(n+1,vector<vector<int>>(2,vector<int>(k+1,-1)));
+        //return memo(prices,i,n,buy,cnt,dp,k);
+    vector<vector<int>>forw(2,vector<int>(k+2,0));
+        for(int i=n-1;i>=0;i--){
+            vector<vector<int>>curr(2,vector<int>(k+2,0));
+            for(int buy=0;buy<=1;buy++){
+                for(int cnt=0;cnt<=k;cnt++){
+                      if(buy==1){
+                  int p1=-prices[i]+ forw[0][cnt+1];
+            int p2= forw[1][cnt];
+         curr[buy][cnt]= max(p1,p2);
+        }
+        else{
+             int p1=prices[i]+ forw[1][cnt];
+            int p2=forw[0][cnt];
+         curr[buy][cnt]= max(p1,p2);
+        }
+                }
+            }
+            forw=curr;
+        }
+        
+        return forw[1][0];
     }
 };
