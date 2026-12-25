@@ -18,19 +18,22 @@ public:
         int prev=n;
         //return memo(nums,n-1,n,dp,prev);
         //return dp[n-1][prev];
-        dp[0][n]=1;
+        vector<int>prevrow(n+1,0);
+        prevrow[n]=1;
         for(int i=0;i<n;i++){
-            if(nums[i]>nums[0])dp[0][i]=1;
+            if(nums[i]>nums[0])prevrow[i]=1;
         }
 
         for(int i=1;i<n;i++){
+            vector<int>curr(n+1,0);
             for(int prev=0;prev<=n;prev++){
-                int notpick=dp[i-1][prev];
+                int notpick=prevrow[prev];
                 int pick=0;
-                if(prev==n || nums[prev]>nums[i])pick=1+dp[i-1][i];
-                dp[i][prev]=max(notpick,pick);
+                if(prev==n || nums[prev]>nums[i])pick=1+prevrow[i];
+                curr[prev]=max(notpick,pick);
             }
+            prevrow=curr;
         }
-        return dp[n-1][n];
+        return prevrow[n];
     }
 };
