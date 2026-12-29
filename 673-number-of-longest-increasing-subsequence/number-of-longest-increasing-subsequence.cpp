@@ -1,30 +1,22 @@
 class Solution {
 public:
     int findNumberOfLIS(vector<int>& nums) {
-        int maxi=0;
-        int len=0;
-        int indx=0;
         int n=nums.size();
-        vector<int>dp(n,1),cnt(n,1);
-        for(int i=0;i<n;i++){
+        vector<pair<int,int>>dp(n,{1,1});
+        int maxi=1;
+        for(int i=1;i<n;i++){
             for(int prev=0;prev<i;prev++){
-                if(nums[i]>nums[prev] && dp[i]<1+dp[prev]){
-                    dp[i]=1+dp[prev];
-                    cnt[i]=cnt[prev];
+               if(nums[prev]<nums[i]){
+                if(dp[i].first<dp[prev].first+1)    dp[i]={dp[prev].first+1,dp[prev].second};
+                else if(dp[i].first==dp[prev].first+1)    dp[i]={dp[i].first,dp[prev].second+dp[i].second};
                 }
-                else if(nums[prev]<nums[i] && dp[i]==dp[prev]+1)cnt[i]+=cnt[prev];
-               
-            }
-            if(dp[i]>=len){
-              len=dp[i];
-            }
-            
-            
+                 maxi=max(maxi,dp[i].first);
+               }
         }
-        
-        for(int i=0;i<n;i++){
-            if(dp[i]==len)maxi+=cnt[i];
-        }
-        return maxi;
+        int ans=0;
+  for(int i=0;i<n;i++){
+    if(dp[i].first==maxi)ans+=dp[i].second;
+  }
+  return ans;
     }
 };
